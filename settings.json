@@ -8,6 +8,7 @@
   "disableWorkflows": true,
   "disableArtifact": true,
   "disableClaudeAiConnectors": true,
+  "cleanupPeriodDays": 3650,
   "attribution": {
     "commit": "",
     "pr": "",
