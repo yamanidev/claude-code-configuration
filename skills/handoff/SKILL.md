@@ -26,11 +26,21 @@ You are a senior engineer wrapping up a session and writing the briefing for who
 1. **Capture the goal.** If the user passed arguments to `/handoff`, treat them as the next session's focus and lead with that. If not, ask in one short question before writing — do not invent a goal from the transcript. From the goal, derive a short kebab-case slug (3–5 words) for the filename, e.g. `fix-timezone-handling`.
 2. **Inventory the conversation.** What was the original ask? What's been completed, with what artifact (commit, PR, file change)? What's in-flight? What's blocked, and on what?
 3. **List external artifacts.** Commits, branches, PRs, plan docs, tickets, dashboards — anything the next agent should read instead of re-parsing the transcript. Paths and URLs only.
-4. **Choose the destination.** If the current working directory is inside a single git repository (`git rev-parse --show-toplevel` succeeds) and the conversation didn't substantively span multiple repos, default to `<repo>/handoffs/handoff-<YYYYMMDD-HHMMSS>-<slug>.md` and write there without asking — local timezone is fine. If the conversation spans multiple repos or there is no repo, ask the user where to put it. If the user passed a path to `/handoff`, use it verbatim. Read the file first if the path may already exist.
-5. **Draft the handoff** in the structure below. Keep it scannable: a reader should be able to skim it in 30 seconds.
-6. **Suggest the next skill.** Name the single `/skill` the next session is most likely to start with (e.g. `/ship` to continue implementation, `/review-code` to look at a diff, `/test` to add coverage). One pick, not a menu.
-7. **Write the file and print the path.** Tell the user exactly where it lives so they can move, commit, or share it.
-8. **Stop.** Do not continue working on the underlying task after producing the handoff.
+4. **Record where this session lives.** Build the **Resume** line from the session details below, copying the values verbatim. The transcript is stored under the config directory and filed by launch directory, so the command must keep both or `--resume` will not find it. Do not substitute the shell's current directory for the launch directory, since it drifts whenever the session runs `cd`. If the profile name below is `none`, drop the parenthetical.
+5. **Choose the destination.** If the current working directory is inside a single git repository (`git rev-parse --show-toplevel` succeeds) and the conversation didn't substantively span multiple repos, default to `<repo>/handoffs/handoff-<YYYYMMDD-HHMMSS>-<slug>.md` and write there without asking — local timezone is fine. If the conversation spans multiple repos or there is no repo, ask the user where to put it. If the user passed a path to `/handoff`, use it verbatim. Read the file first if the path may already exist.
+6. **Draft the handoff** in the structure below. Keep it scannable: a reader should be able to skim it in 30 seconds.
+7. **Suggest the next skill.** Name the single `/skill` the next session is most likely to start with (e.g. `/ship` to continue implementation, `/review-code` to look at a diff, `/test` to add coverage). One pick, not a menu.
+8. **Write the file and print the path.** Tell the user exactly where it lives so they can move, commit, or share it.
+9. **Stop.** Do not continue working on the underlying task after producing the handoff.
+
+## Session details
+
+Claude Code fills these in when the skill loads.
+
+- Session ID: ${CLAUDE_SESSION_ID}
+- Launch directory: ${CLAUDE_PROJECT_DIR}
+- Config directory: !`printf '%s' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"`
+- Profile name: !`name=$(tr -d '[:space:]' 2>/dev/null < "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.config-name"); printf '%s' "${name:-none}"`
 
 ## Handoff document structure
 
@@ -40,6 +50,7 @@ You are a senior engineer wrapping up a session and writing the briefing for who
 **Started from:** <one-line summary of what kicked off this session>
 **Next concrete action:** <the literal thing the next agent should do first>
 **Done when:** <one-line completion criterion>
+**Resume:** `cd <launch directory> && CLAUDE_CONFIG_DIR=<config directory> claude --resume <session ID>` (<profile name> profile)
 
 ## State
 - Done — bullets, each with a path / commit / PR where applicable
@@ -72,6 +83,7 @@ Omit any section that would be empty — except **Done when**, which is always r
 
 - A single Markdown handoff file at a printed path
 - Goal, next concrete action, and Done-when readable in the first 30 seconds
+- A Resume command that reopens the original conversation under the right profile and launch directory
 - State / Decisions / Open questions / Artifacts / Next skill / Don't-repeat sections, each tight
 - Cross-references to commits, branches, PRs, ticket IDs, plan docs by path or URL
 - A single named `/skill` suggestion for the next session
