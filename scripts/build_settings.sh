@@ -45,10 +45,11 @@ trap 'rm -f "$staged"' EXIT
 jq -s '.[0] * .[1]' "$common" "$fragment" > "$staged"
 
 if [[ -s "$output" ]] && jq empty "$output" >/dev/null 2>&1; then
-    if dropped=$(diff <(jq -S . "$output") <(jq -S . "$staged")); then
-        :
-    else
-        echo "⚠️  $(basename "$output") differed from its sources. Lines marked < are being dropped:" >&2
+    # Only lines present in the old file and missing from the new one are lost.
+    # Lines the sources add are expected after a pull and need no warning.
+    dropped=$(diff <(jq -S . "$output") <(jq -S . "$staged") | grep '^<' || true)
+    if [[ -n "$dropped" ]]; then
+        echo "⚠️  $(basename "$output") had settings its sources lack. These lines are being dropped:" >&2
         echo "$dropped" >&2
         echo "   Claude Code writes /model and /config choices through the symlink into this file." >&2
         echo "   Add them to settings.json and rebuild if you want to keep them." >&2
