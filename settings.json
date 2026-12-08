@@ -8,6 +8,28 @@
   "disableWorkflows": true,
   "disableArtifact": true,
   "disableClaudeAiConnectors": true,
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(paplay /usr/share/sounds/freedesktop/stereo/complete.oga || afplay /System/Library/PrivateFrameworks/ToneLibrary.framework/Versions/A/Resources/AlertTones/EncoreInfinitum/Milestone-EncoreInfinitum.caf || afplay /System/Library/Sounds/Glass.aiff) >/dev/null 2>&1 &"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "(paplay /usr/share/sounds/freedesktop/stereo/message.oga || afplay /System/Library/PrivateFrameworks/ToneLibrary.framework/Versions/A/Resources/AlertTones/EncoreInfinitum/Rebound-EncoreInfinitum.caf || afplay /System/Library/Sounds/Ping.aiff) >/dev/null 2>&1 &"
+          }
+        ]
+      }
+    ]
+  },
   "cleanupPeriodDays": 3650,
   "attribution": {
     "commit": "",
