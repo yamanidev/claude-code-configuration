@@ -9,22 +9,13 @@
   "disableArtifact": true,
   "disableClaudeAiConnectors": true,
   "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "(paplay /usr/share/sounds/freedesktop/stereo/complete.oga || afplay /System/Library/PrivateFrameworks/ToneLibrary.framework/Versions/A/Resources/AlertTones/EncoreInfinitum/Milestone-EncoreInfinitum.caf || afplay /System/Library/Sounds/Glass.aiff) >/dev/null 2>&1 &"
-          }
-        ]
-      }
-    ],
     "Notification": [
       {
+        "matcher": "permission_prompt|elicitation_dialog",
         "hooks": [
           {
             "type": "command",
-            "command": "(paplay /usr/share/sounds/freedesktop/stereo/message.oga || afplay /System/Library/PrivateFrameworks/ToneLibrary.framework/Versions/A/Resources/AlertTones/EncoreInfinitum/Rebound-EncoreInfinitum.caf || afplay /System/Library/Sounds/Ping.aiff) >/dev/null 2>&1 &"
+            "command": "sound=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/sounds/needs-input.wav\"; (paplay \"$sound\" || afplay \"$sound\") >/dev/null 2>&1 &"
           }
         ]
       }

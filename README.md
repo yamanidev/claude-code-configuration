@@ -44,11 +44,12 @@ cd claude-code-configuration
 ./install.sh
 ```
 
-`install.sh` symlinks three things into a Claude Code config directory:
+`install.sh` symlinks four things into a Claude Code config directory:
 
 - `skills/` → `<config>/skills`
 - `CLAUDE.md` → `<config>/CLAUDE.md`
 - `settings.json` → `<config>/settings.json`
+- `sounds/` → `<config>/sounds`
 
 With no arguments, it targets the default `~/.claude`. Pass one or more paths to target a different config dir(s):
 

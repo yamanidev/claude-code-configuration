@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# install.sh — symlink this repo's skills/, CLAUDE.md, and settings.json
-# into one or more Claude Code config dirs. Run `./install.sh --help` for usage.
+# install.sh — symlink this repo's skills/, CLAUDE.md, settings.json and sounds/ into one or more Claude Code config dirs.
+# Run `./install.sh --help` for usage.
 
 set -euo pipefail
 
@@ -10,9 +10,9 @@ print_usage() {
     cat <<'EOF'
 Usage: install.sh [--statusline] [TARGET_DIR...]
 
-Symlinks this repo's tracked items (skills/, CLAUDE.md, settings.json)
-into one or more Claude Code config directories. Idempotent — safe to
-re-run after pulling updates.
+Symlinks this repo's tracked items into one or more Claude Code config directories.
+The items are skills/, CLAUDE.md, settings.json and sounds/.
+Idempotent — safe to re-run after pulling updates.
 
 Flags:
   --statusline    Opt in to the status line. Generates
@@ -50,6 +50,7 @@ set -- "${ARGS[@]+"${ARGS[@]}"}"
 ITEMS=(
     "skills:skills"
     "CLAUDE.md:CLAUDE.md"
+    "sounds:sounds"
 )
 if [[ "$STATUSLINE" == "true" ]]; then
     # The status-line settings file is generated and git-ignored.
