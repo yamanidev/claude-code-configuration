@@ -19,6 +19,17 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sound=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/sounds/needs-input.wav\"; (paplay \"$sound\" || afplay \"$sound\") >/dev/null 2>&1 &"
+          }
+        ]
+      }
     ]
   },
   "cleanupPeriodDays": 3650,
