@@ -44,6 +44,19 @@ for arg in "$@"; do
 done
 set -- "${ARGS[@]+"${ARGS[@]}"}"
 
+# Git Bash on Windows makes `ln -s` copy the source by default.
+# A copy never sees later changes to the repo, and the next run reports it as a conflict.
+# The MSYS setting below makes `ln -s` create a real Windows symlink, or fail when Windows refuses one.
+# Windows only lets an administrator create symlinks, unless Developer Mode is on.
+# Following a symlink needs no such right, so only the run that creates the links has to be elevated.
+ON_WINDOWS=false
+case "$(uname -s)" in
+    MINGW*|MSYS*)
+        ON_WINDOWS=true
+        export MSYS=winsymlinks:nativestrict
+        ;;
+esac
+
 # Each entry maps a path inside the repo to the name it should take in
 # the Claude Code config dir. The set depends on whether the status line
 # was opted into.
@@ -64,6 +77,7 @@ else
 fi
 
 CONFLICTS=()
+REFUSED_LINKS=()
 
 link_item_into() {
     local config_root="$1"
@@ -93,8 +107,13 @@ link_item_into() {
         CONFLICTS+=("$target")
         return 1
     else
+        if ! ln -s "$source" "$target" 2>/dev/null; then
+            echo "❌ could not create symlink: $target" >&2
+            REFUSED_LINKS+=("$target")
+            return 1
+        fi
+
         echo "🔗 linked successfully: $target -> $source"
-        ln -s "$source" "$target"
     fi
 }
 
@@ -171,5 +190,18 @@ if [[ ${#CONFLICTS[@]} -gt 0 ]]; then
     done
     echo "" >&2
     echo "🔁 Re-run install.sh once the paths above no longer exist." >&2
+    exit 1
+fi
+
+if [[ ${#REFUSED_LINKS[@]} -gt 0 ]]; then
+    echo "" >&2
+    echo "🛑 Installation incomplete: ${#REFUSED_LINKS[@]} symlink(s) could not be created." >&2
+    if [[ "$ON_WINDOWS" == "true" ]]; then
+        echo "" >&2
+        echo "🔐 Windows only lets an administrator create symlinks." >&2
+        echo "   Open Git Bash with \"Run as administrator\" and re-run install.sh once." >&2
+        echo "   The links keep working afterwards, and later runs need no elevation." >&2
+    fi
+
     exit 1
 fi

@@ -63,6 +63,17 @@ To stay up-to-date with this configuration, just run `git pull`, updates propaga
 
 Run `./install.sh --help` for usage details.
 
+### Windows
+
+The setup runs on native Windows through [Git for Windows](https://git-scm.com/download/win), which Claude Code also uses to run hooks and the status line.
+
+- Run `install.sh` from Git Bash, not PowerShell.
+- Run it the first time from a Git Bash opened with "Run as administrator". Windows only lets an administrator create symlinks. The links keep working afterwards, so later runs need no elevation.
+- Keep the clone outside the Temp folder. Claude Code does not load a `CLAUDE.md` symlink whose target lives there.
+- For the status line, install `jq` with `winget install jqlang.jq`.
+
+The needs-input sound plays through `powershell.exe`, since `paplay` and `afplay` do not exist on Windows.
+
 ## Status line
 
 The script also offers a statusline customization, requires `jq`. Off by default, pass `--statusline` to `install.sh` to enable it.

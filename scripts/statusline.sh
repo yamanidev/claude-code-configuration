@@ -69,6 +69,9 @@ header_parts=()
 # unlike a cwd that /add-dir or a subagent might change.
 # Falls back to cwd.
 launch_dir=$(echo "$input" | jq -r '.workspace.project_dir // .workspace.current_dir // .cwd // empty')
+# Claude Code on Windows reports this path with backslashes.
+# Convert them so the basename below is the folder name and not the whole path.
+launch_dir="${launch_dir//\\//}"
 [[ -n "$launch_dir" ]] && header_parts+=("${launch_dir##*/}")
 
 config_dir="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
