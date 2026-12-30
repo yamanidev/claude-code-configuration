@@ -59,6 +59,14 @@ With no arguments, it targets the default `~/.claude`. Pass one or more paths to
 
 That's the form to use if you run multiple Claude Code accounts side-by-side via `CLAUDE_CONFIG_DIR`, the setup I describe in [How to Use Multiple Claude Code Accounts (Work & Personal)](https://mohamedyamani.com/blog/multiple-claude-code-accounts-work-personal/).
 
+When a session ends, Claude Code prints `claude --resume <session-id>`, which points at the default account. To have it print the alias you typed instead, set `CLAUDE_CODE_RESUME_HINT_COMMAND` to the alias name inside the alias itself:
+
+```bash
+alias claude-work='CLAUDE_CONFIG_DIR=~/.claude-work CLAUDE_CODE_RESUME_HINT_COMMAND=claude-work claude'
+```
+
+When given more than one config dir, `install.sh` ends by printing this launch command for each of them, written for your shell. It reads `$SHELL` to pick bash, zsh or fish, and assumes PowerShell on Windows, where it prints an equivalent function. It never edits your startup script, so paste the lines in yourself.
+
 To stay up-to-date with this configuration, just run `git pull`, updates propagate through the symlinks automatically. The status line variant is the one exception, see below.
 
 Run `./install.sh --help` for usage details.

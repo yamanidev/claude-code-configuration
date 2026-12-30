@@ -14,6 +14,10 @@ Symlinks this repo's tracked items into one or more Claude Code config directori
 The items are skills/, CLAUDE.md, settings.json and sounds/.
 Idempotent — safe to re-run after pulling updates.
 
+With multiple target dirs, the script ends by printing a launch command for each one.
+It is written for your login shell, or for PowerShell on Windows.
+Paste it into your startup script yourself, since this script never edits it.
+
 Flags:
   --statusline    Opt in to the status line. Generates
                   settings-with-statusline.json from settings.json and
@@ -157,6 +161,93 @@ install_into() {
     done
 }
 
+# Derives the command name for a config dir from its folder name, so ~/.claude-work becomes claude-work.
+# Claude Code only shows a name in its exit hint when it is made of letters, digits, underscores and hyphens.
+# The name also cannot start with a hyphen, so every other character becomes a hyphen and leading hyphens are dropped.
+launch_command_name() {
+    local config_root="$1"
+    local name="${config_root##*/}"
+    name="${name//[^A-Za-z0-9_-]/-}"
+    name="${name#"${name%%[!-]*}"}"
+    printf '%s' "$name"
+}
+
+# Picks the shell the launch commands are written for.
+# On Windows this script always runs inside Git Bash, so nothing here reveals the shell `claude` is typed into day to day.
+# PowerShell is the guess there, because that is where Claude Code is normally launched on Windows.
+# Elsewhere $SHELL names the login shell.
+detect_launch_shell() {
+    if [[ "$ON_WINDOWS" == "true" ]]; then
+        printf 'powershell'
+        return
+    fi
+
+    local login_shell="${SHELL:-}"
+    case "${login_shell##*/}" in
+        bash|zsh|fish) printf '%s' "${login_shell##*/}" ;;
+        *) printf 'other' ;;
+    esac
+}
+
+# Names the usual startup script for the given shell, or nothing when there is no usual one.
+# It is only ever shown as an example, because this script cannot know which file a machine really uses.
+startup_script_example() {
+    case "$1" in
+        # Terminal on macOS opens login shells, and a bash login shell reads ~/.bash_profile instead of ~/.bashrc.
+        bash) if [[ "$(uname -s)" == "Darwin" ]]; then printf '~/.bash_profile'; else printf '~/.bashrc'; fi ;;
+        zsh) printf '~/.zshrc' ;;
+        fish) printf '~/.config/fish/config.fish' ;;
+        powershell) printf 'the file $PROFILE points to in PowerShell' ;;
+    esac
+}
+
+# Prints a ready-to-paste launch command for each non-default config dir, written for one shell.
+# Each one selects its config dir and makes Claude Code print its own name in the "Resume this session with" hint.
+# Nothing is written to any startup script.
+print_launch_commands() {
+    local config_root absolute_root name
+    local launch_shell example
+    local commands=()
+
+    launch_shell="$(detect_launch_shell)"
+
+    for config_root in "${TARGETS[@]}"; do
+        [[ -d "$config_root" ]] || continue
+
+        absolute_root="$(cd "$config_root" && pwd)"
+        # Plain `claude` already opens the default dir and prints the right hint.
+        [[ "$absolute_root" != "$HOME/.claude" ]] || continue
+
+        name="$(launch_command_name "$absolute_root")"
+        # A command named `claude` would shadow the real one.
+        [[ -n "$name" && "$name" != "claude" ]] || continue
+
+        if [[ "$launch_shell" == "powershell" ]]; then
+            # PowerShell is only picked on Windows, and it needs the Windows form of the path.
+            absolute_root="$(cygpath -w "$absolute_root")"
+            # PowerShell keeps environment changes for the whole window.
+            # The function restores both variables so a later plain `claude` opens the default account again.
+            commands+=("function $name {
+        \$previous = \$env:CLAUDE_CONFIG_DIR, \$env:CLAUDE_CODE_RESUME_HINT_COMMAND
+        \$env:CLAUDE_CONFIG_DIR = '${absolute_root//\'/\'\'}'
+        \$env:CLAUDE_CODE_RESUME_HINT_COMMAND = '$name'
+        try { claude @args } finally { \$env:CLAUDE_CONFIG_DIR, \$env:CLAUDE_CODE_RESUME_HINT_COMMAND = \$previous }
+    }")
+        else
+            # bash, zsh and fish all accept this alias form.
+            commands+=("alias $name='CLAUDE_CONFIG_DIR=\"$absolute_root\" CLAUDE_CODE_RESUME_HINT_COMMAND=$name claude'")
+        fi
+    done
+
+    [[ ${#commands[@]} -gt 0 ]] || return 0
+
+    echo ""
+    example="$(startup_script_example "$launch_shell")"
+    echo "🏷️  To launch each account by name, add this to your startup script${example:+ (for example $example)}:"
+    echo ""
+    printf '    %s\n' "${commands[@]}"
+}
+
 if [[ $# -gt 0 ]]; then
     TARGETS=("$@")
 else
@@ -204,4 +295,9 @@ if [[ ${#REFUSED_LINKS[@]} -gt 0 ]]; then
     fi
 
     exit 1
+fi
+
+# The aliases only matter when several accounts live side by side.
+if [[ ${#TARGETS[@]} -gt 1 ]]; then
+    print_launch_commands
 fi
